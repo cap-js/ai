@@ -47,7 +47,9 @@ The following elements are removed from the context:
 
 - `createdAt`, `createdBy`, `modifiedAt`, and `modifiedBy`
 - `cds.LargeBinary` and `cds.Vector` elements
-- fields excluded by `@UI.RecommendationState: 0` or a matching dynamic expression
+- elements annotated with `@UI.RecommendationState: 0` (or `false`), including the foreign keys of such associations
+
+A dynamic `@UI.RecommendationState` expression that evaluates to `0` only skips the prediction for that row; the field is still sent as context.
 
 > [!IMPORTANT]
 > All other selected columns are forwarded to SAP AI Core. Review the entity model and exclude sensitive fields explicitly.

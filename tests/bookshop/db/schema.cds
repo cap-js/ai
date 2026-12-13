@@ -84,6 +84,18 @@ entity RestrictedBooks : managed {
                           };
 }
 
+// Opt-out variants of @UI.RecommendationState; `internalNote` is opted out in the service projection
+entity BooksWithOptOuts {
+  key ID           : Integer;
+      title        : String(20);
+      stock        : Integer;
+      author       : Association to Authors @Common.ValueList.CollectionPath: 'Authors';
+      reviewer     : Association to Authors  @Common.ValueList.CollectionPath: 'Authors'  @UI.RecommendationState: 0;
+      editor       : Association to Authors  @Common.ValueList.CollectionPath: 'Authors'  @UI.RecommendationState: false;
+      secret       : String @UI.RecommendationState: 0;
+      internalNote : String;
+}
+
 entity BookDetails : cuid {
   book   : Association to one Books;
   field1 : String;
