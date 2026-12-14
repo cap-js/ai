@@ -309,6 +309,20 @@ describe('Opt-out via @UI.RecommendationState: 0', () => {
     assert.deepStrictEqual(Object.keys(data.SAP_Recommendations), ['author_ID']);
   });
 
+  test('an opted-out foreign key is not sent through its non-opted-out association', async (t) => {
+    // CDL drops annotations on generated foreign keys, so the opt-out is set on the
+    // served model, as a CSN-level annotation would. Selecting `author` would
+    // otherwise return `author_ID` again.
+    const authorID = cds.model.definitions['CatalogService.BooksWithOptOuts'].elements.author_ID;
+    authorID['@UI.RecommendationState'] = 0;
+    t.after(() => delete authorID['@UI.RecommendationState']);
+
+    const { contextRows } = await readDraftRecommendations('BooksWithOptOuts', { title: 'x' });
+    assert.strictEqual(contextRows.length, 3);
+    assertNotSent(contextRows, ['author', 'author_ID']);
+    for (const row of contextRows) assert.ok(row.title && row.stock != null);
+  });
+
   test('an opted-out key is still sent and used to match predictions to rows', async () => {
     const { data, predictedRow, contextRows } = await readDraftRecommendations(
       'BooksWithOptOutKey',
