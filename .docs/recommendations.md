@@ -49,6 +49,8 @@ The following elements are removed from the context:
 - `cds.LargeBinary` and `cds.Vector` elements
 - elements annotated with `@UI.RecommendationState: 0` (or `false`), including the foreign keys of such associations
 
+Key elements are never removed, even if they are annotated with `@UI.RecommendationState: 0`: `ID` is sent to match predictions to rows, and entities with a composite or non-`ID` key additionally send all key values concatenated as `SAP_RECOMMENDATIONS_ID`. The opt-out therefore does not protect sensitive natural keys.
+
 A dynamic `@UI.RecommendationState` expression that evaluates to `0` only skips the prediction for that row; the field is still sent as context.
 
 > [!IMPORTANT]

@@ -96,6 +96,13 @@ entity BooksWithOptOuts {
       internalNote : String;
 }
 
+// The key itself is opted out; it must still be sent to match predictions to rows
+entity BooksWithOptOutKey {
+  key ID     : Integer @UI.RecommendationState: 0;
+      title  : String(20);
+      author : Association to Authors @Common.ValueList.CollectionPath: 'Authors';
+}
+
 entity BookDetails : cuid {
   book   : Association to one Books;
   field1 : String;

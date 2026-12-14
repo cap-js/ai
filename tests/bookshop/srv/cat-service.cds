@@ -23,6 +23,9 @@ service CatalogService {
     internalNote @UI.RecommendationState: 0;
   };
 
+  @odata.draft.enabled
+  entity BooksWithOptOutKey   as projection on my.BooksWithOptOutKey;
+
   @requires: 'authenticated-user'
   @restrict: [{
     grant: '*',

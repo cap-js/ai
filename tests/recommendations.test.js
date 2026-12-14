@@ -308,6 +308,19 @@ describe('Opt-out via @UI.RecommendationState: 0', () => {
     assert.ok(data.SAP_Recommendations.author_ID.length);
     assert.deepStrictEqual(Object.keys(data.SAP_Recommendations), ['author_ID']);
   });
+
+  test('an opted-out key is still sent and used to match predictions to rows', async () => {
+    const { data, predictedRow, contextRows } = await readDraftRecommendations(
+      'BooksWithOptOutKey',
+      { title: 'Draft title' }
+    );
+    assert.strictEqual(contextRows.length, 3);
+    assert.ok(contextRows.every((row) => row.ID !== undefined));
+    assert.ok(predictedRow.ID !== undefined);
+    assert.strictEqual(predictedRow.author_ID, '[PREDICT]');
+    // Without ID, matchRow cannot assign the prediction to the draft row
+    assert.ok(data.SAP_Recommendations.author_ID.length);
+  });
 });
 
 describe('Local vector embeddings', () => {
