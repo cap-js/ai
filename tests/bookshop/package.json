@@ -4,7 +4,6 @@
   "private": true,
   "description": "A simple CAP project.",
   "license": "UNLICENSED",
-  "repository": "https://github.tools.sap/I538919/intelligent-cap-app",
   "workspaces": [
     "app/*"
   ],
