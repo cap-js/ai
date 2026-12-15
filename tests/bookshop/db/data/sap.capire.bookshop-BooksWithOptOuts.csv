@@ -1,0 +1,4 @@
+ID,title,stock,author_ID,reviewer_ID,editor_ID,secret,internalNote
+601,Shirley,10,107,101,150,secret-601,note-601
+602,Villette,20,107,101,150,secret-602,note-602
+603,The Raven,30,150,107,101,secret-603,note-603

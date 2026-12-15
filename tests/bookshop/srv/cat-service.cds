@@ -16,6 +16,16 @@ service CatalogService {
   @odata.draft.enabled
   entity BooksWithCustomKey   as projection on my.BooksWithCustomKey;
 
+  @odata.draft.enabled
+  entity BooksWithOptOuts     as projection on my.BooksWithOptOuts;
+
+  annotate BooksWithOptOuts with {
+    internalNote @UI.RecommendationState: 0;
+  };
+
+  @odata.draft.enabled
+  entity BooksWithOptOutKey   as projection on my.BooksWithOptOutKey;
+
   @requires: 'authenticated-user'
   @restrict: [{
     grant: '*',

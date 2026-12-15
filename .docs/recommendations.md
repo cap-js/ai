@@ -47,7 +47,13 @@ The following elements are removed from the context:
 
 - `createdAt`, `createdBy`, `modifiedAt`, and `modifiedBy`
 - `cds.LargeBinary` and `cds.Vector` elements
-- fields excluded by `@UI.RecommendationState: 0` or a matching dynamic expression
+- elements annotated with `@UI.RecommendationState: 0` (or `false`), including the foreign keys of such associations
+
+To opt out a managed association's foreign key, annotate the association. CDS ignores annotations on generated foreign keys like `author_ID`.
+
+Key elements are never removed, even if they are annotated with `@UI.RecommendationState: 0`: `ID` is sent to match predictions to rows, and entities with a composite or non-`ID` key additionally send all key values concatenated as `SAP_RECOMMENDATIONS_ID`. The opt-out therefore does not protect sensitive natural keys.
+
+A dynamic `@UI.RecommendationState` expression that evaluates to `0` only skips the prediction for that row; the field is still sent as context.
 
 > [!IMPORTANT]
 > All other selected columns are forwarded to SAP AI Core. Review the entity model and exclude sensitive fields explicitly.
