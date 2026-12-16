@@ -4,17 +4,11 @@
 - The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - This project adheres to [Semantic Versioning](https://semver.org/).
 
-## Version 1.4.0 - tbd
-
-### Added
-
-### Changed
+## Version 1.3.1 - 2026-12-16
 
 ### Fixed
 
 - Elements annotated with `@UI.RecommendationState: 0`, including the foreign keys of such associations, are no longer sent to SAP AI Core as recommendation context; before, they were only excluded as prediction targets. `@UI.RecommendationState: false` is treated the same way. Key elements are always sent, even if opted out, because they are needed to match predictions to rows.
-
-### Removed
 
 ## Version 1.3.0 - 2026-10-26
 
