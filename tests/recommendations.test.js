@@ -234,6 +234,95 @@ describe('Row-level authorization', () => {
   });
 });
 
+describe('Opt-out via @UI.RecommendationState: 0', () => {
+  let captured;
+  before(async () => {
+    const aiCore = await cds.connect.to('AICore');
+    aiCore.before('fetchPredictions', (req) => {
+      captured = structuredClone(req.data);
+    });
+  });
+
+  const readDraftRecommendations = async (entity, payload) => {
+    captured = undefined;
+    const ID = Math.round(Math.random() * 100000);
+    await POST(`/odata/v4/catalog/${entity}`, { ID, ...payload });
+    const { status, data } = await GET(
+      `/odata/v4/catalog/${entity}(ID=${ID},IsActiveEntity=false)?$expand=SAP_Recommendations`
+    );
+    assert.strictEqual(status, 200);
+    assert.ok(captured, 'expected fetchPredictions to be called');
+    const predictedRow = captured.rows.find((r) => r.ID === ID);
+    assert.ok(predictedRow, 'expected the draft row to be sent for prediction');
+    return {
+      data,
+      rows: captured.rows,
+      predictedRow,
+      contextRows: captured.rows.filter((r) => r !== predictedRow)
+    };
+  };
+
+  const assertNotSent = (rows, elements) => {
+    for (const row of rows) {
+      for (const ele of elements) {
+        assert.ok(!(ele in row), `${ele} must not be sent to AI Core: ${JSON.stringify(row)}`);
+      }
+    }
+  };
+
+  test('opted-out association and its foreign key are not sent as context', async () => {
+    // authorWORecommendations is opted out on the db entity and inherited by the projection
+    const { rows, predictedRow, contextRows } = await readDraftRecommendations('Books', {
+      authorWORecommendations_ID: 101
+    });
+    assert.ok(contextRows.length > 0);
+    assertNotSent(rows, ['authorWORecommendations', 'authorWORecommendations_ID']);
+    assert.ok(!captured.predictionColumns.includes('authorWORecommendations_ID'));
+    assert.strictEqual(predictedRow.author_ID, '[PREDICT]');
+  });
+
+  test('opted-out elements are never sent, other elements and predictions still work', async () => {
+    const optedOut = ['reviewer', 'reviewer_ID', 'editor', 'editor_ID', 'secret', 'internalNote'];
+    const { data, predictedRow, contextRows } = await readDraftRecommendations('BooksWithOptOuts', {
+      title: 'Draft title',
+      stock: 7,
+      reviewer_ID: 101,
+      editor_ID: 107,
+      secret: 'draft-secret',
+      internalNote: 'draft-note'
+    });
+
+    assert.deepStrictEqual(captured.predictionColumns, ['author_ID']);
+    assert.strictEqual(contextRows.length, 3);
+    assertNotSent(contextRows, optedOut);
+    assertNotSent([predictedRow], optedOut);
+    assert.ok(!JSON.stringify(captured).match(/secret-|note-|draft-secret|draft-note/));
+
+    for (const row of contextRows) {
+      assert.ok(row.title && row.stock != null && row.author_ID != null);
+    }
+    assert.strictEqual(predictedRow.title, 'Draft title');
+    assert.strictEqual(predictedRow.stock, 7);
+    assert.strictEqual(predictedRow.author_ID, '[PREDICT]');
+
+    assert.ok(data.SAP_Recommendations.author_ID.length);
+    assert.deepStrictEqual(Object.keys(data.SAP_Recommendations), ['author_ID']);
+  });
+
+  test('an opted-out key is still sent and used to match predictions to rows', async () => {
+    const { data, predictedRow, contextRows } = await readDraftRecommendations(
+      'BooksWithOptOutKey',
+      { title: 'Draft title' }
+    );
+    assert.strictEqual(contextRows.length, 3);
+    assert.ok(contextRows.every((row) => row.ID !== undefined));
+    assert.ok(predictedRow.ID !== undefined);
+    assert.strictEqual(predictedRow.author_ID, '[PREDICT]');
+    // Without ID, matchRow cannot assign the prediction to the draft row
+    assert.ok(data.SAP_Recommendations.author_ID.length);
+  });
+});
+
 describe('Local vector embeddings', () => {
   test('Bookshop exposes an embedding preview', async (t) => {
     if (cds.env.requires.db.impl !== '@cap-js/ai/lib/sqlite/AISQLiteService.js') {
